@@ -1,20 +1,26 @@
 "use client";
 
 import { useState } from "react";
-import "./page.module.css"; // We'll keep this if we want module styles, or just use globals
+import "./page.module.css";
 
 export default function Home() {
-  const [inputJson, setInputJson] = useState(`{
-  "productName": "Sony WH-1000XM5",
-  "condition": "Excellent",
-  "batteryHealth": "99%",
-  "scratches": "None",
-  "boxOpened": true,
-  "accessories": ["Charging Cable", "Carrying Case"]
-}`);
+  const [formData, setFormData] = useState({
+    productName: "",
+    brand: "",
+    category: "",
+    targetAudience: "",
+    keyFeatures: "",
+    warranty: "",
+    priceRange: ""
+  });
+  
   const [isGenerating, setIsGenerating] = useState(false);
   const [result, setResult] = useState<any>(null);
   const [error, setError] = useState("");
+
+  const handleChange = (e: any) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
 
   const handleGenerate = async () => {
     setIsGenerating(true);
@@ -22,15 +28,17 @@ export default function Home() {
     setResult(null);
 
     try {
-      // Basic JSON validation
-      JSON.parse(inputJson);
-      
+      const payload = {
+        ...formData,
+        keyFeatures: formData.keyFeatures.split(',').map(f => f.trim()).filter(Boolean)
+      };
+
       const response = await fetch("/api/generate", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: inputJson, // Send the raw string which is already JSON
+        body: JSON.stringify(payload),
       });
 
       if (!response.ok) {
@@ -51,26 +59,59 @@ export default function Home() {
       <header style={{ marginBottom: "3rem", textAlign: "center" }}>
         <h1>Smart Listing Generator</h1>
         <p style={{ color: "var(--text-secondary)", marginTop: "0.5rem" }}>
-          Paste inspection data to automatically generate optimized resale listings.
+          Enter product details to automatically generate optimized resale listings.
         </p>
       </header>
 
       <main style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "2rem", alignItems: "start" }}>
         {/* Input Section */}
         <section className="glass-panel">
-          <h2 style={{ marginBottom: "1rem", fontSize: "1.2rem", color: "var(--text-secondary)" }}>
-            Inspection Data (JSON)
+          <h2 style={{ marginBottom: "1.5rem", fontSize: "1.2rem", color: "var(--text-secondary)" }}>
+            Product Details
           </h2>
-          <textarea
-            className="input-field"
-            rows={15}
-            value={inputJson}
-            onChange={(e) => setInputJson(e.target.value)}
-            spellCheck={false}
-          />
+          
+          <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+            <div>
+              <label style={{ display: "block", marginBottom: "0.3rem", fontSize: "0.9rem", color: "var(--text-secondary)" }}>Product Name</label>
+              <input type="text" name="productName" value={formData.productName} onChange={handleChange} className="input-field" placeholder="e.g. Sony WH-1000XM5" />
+            </div>
+            
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+              <div>
+                <label style={{ display: "block", marginBottom: "0.3rem", fontSize: "0.9rem", color: "var(--text-secondary)" }}>Brand</label>
+                <input type="text" name="brand" value={formData.brand} onChange={handleChange} className="input-field" placeholder="e.g. Sony" />
+              </div>
+              <div>
+                <label style={{ display: "block", marginBottom: "0.3rem", fontSize: "0.9rem", color: "var(--text-secondary)" }}>Category</label>
+                <input type="text" name="category" value={formData.category} onChange={handleChange} className="input-field" placeholder="e.g. Electronics" />
+              </div>
+            </div>
+
+            <div>
+              <label style={{ display: "block", marginBottom: "0.3rem", fontSize: "0.9rem", color: "var(--text-secondary)" }}>Target Audience</label>
+              <input type="text" name="targetAudience" value={formData.targetAudience} onChange={handleChange} className="input-field" placeholder="e.g. Audiophiles, Commuters" />
+            </div>
+
+            <div>
+              <label style={{ display: "block", marginBottom: "0.3rem", fontSize: "0.9rem", color: "var(--text-secondary)" }}>Key Features (comma separated)</label>
+              <textarea name="keyFeatures" value={formData.keyFeatures} onChange={handleChange} className="input-field" rows={3} placeholder="e.g. Noise Cancelling, 30hr battery, Bluetooth 5.2" />
+            </div>
+
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+              <div>
+                <label style={{ display: "block", marginBottom: "0.3rem", fontSize: "0.9rem", color: "var(--text-secondary)" }}>Warranty</label>
+                <input type="text" name="warranty" value={formData.warranty} onChange={handleChange} className="input-field" placeholder="e.g. 1 Year Manufacturer" />
+              </div>
+              <div>
+                <label style={{ display: "block", marginBottom: "0.3rem", fontSize: "0.9rem", color: "var(--text-secondary)" }}>Price Range</label>
+                <input type="text" name="priceRange" value={formData.priceRange} onChange={handleChange} className="input-field" placeholder="e.g. $250 - $300" />
+              </div>
+            </div>
+          </div>
+
           <button 
             className="btn-primary" 
-            style={{ width: "100%", marginTop: "1rem" }}
+            style={{ width: "100%", marginTop: "1.5rem" }}
             onClick={handleGenerate}
             disabled={isGenerating}
           >
@@ -123,10 +164,12 @@ export default function Home() {
                 </ul>
               </div>
 
-              <div>
-                <h3 style={{ fontSize: "0.9rem", textTransform: "uppercase", color: "var(--accent-color)", marginBottom: "0.5rem" }}>Condition Summary</h3>
-                <p style={{ lineHeight: 1.6 }}>{result.conditionSummary}</p>
-              </div>
+              {result.targetAudienceAppeal && (
+                <div>
+                  <h3 style={{ fontSize: "0.9rem", textTransform: "uppercase", color: "var(--accent-color)", marginBottom: "0.5rem" }}>Audience Appeal</h3>
+                  <p style={{ lineHeight: 1.6 }}>{result.targetAudienceAppeal}</p>
+                </div>
+              )}
 
               <div>
                 <h3 style={{ fontSize: "0.9rem", textTransform: "uppercase", color: "var(--accent-color)", marginBottom: "0.5rem" }}>SEO Listing</h3>
