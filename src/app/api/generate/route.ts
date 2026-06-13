@@ -9,17 +9,36 @@ export async function POST(req: Request) {
   try {
     const data = await req.json();
 
-    const systemPrompt = `You are an expert e-commerce copywriter. Your task is to generate an optimized resale listing based on seller product details.
-Please format your response EXACTLY as a JSON object with the following keys, and nothing else (no markdown blocks, no intro text):
-{
-  "title": "A catchy, SEO-friendly product title.",
-  "description": "A compelling product description emphasizing the value.",
-  "highlights": ["Highlight 1", "Highlight 2", "Highlight 3"],
-  "targetAudienceAppeal": "A short summary explaining why the target audience will love this.",
-  "seoListing": "The full HTML/text listing optimized for SEO and readability."
-}`;
+    const systemPrompt = `You are an Amazon Seller Central optimization expert.
+Your task is to generate a high-converting Amazon listing using the structure and style commonly found in best-selling products.
 
-    const userPrompt = `Here are the product details:\n${JSON.stringify(data, null, 2)}`;
+Generate JSON with:
+{
+"title":"",
+"bulletPoints":[],
+"description":"",
+"seoKeywords":[],
+"listingScore":"",
+"returnPreventionSuggestions":[]
+}
+
+Rules:
+- Do not copy existing listings.
+- Write concise, customer-focused content.
+- Naturally include relevant search keywords.
+- Suggest improvements to reduce potential returns.
+- Give a listing score out of 100.
+- Return ONLY the raw JSON object and absolutely no other text.`;
+
+    const userPrompt = `Product Information:
+
+Product Name: ${data.productName || ""}
+Brand: ${data.brand || ""}
+Category: ${data.category || ""}
+Target Audience: ${data.targetAudience || ""}
+Features: ${(data.keyFeatures || []).join(", ")}
+Warranty: ${data.warranty || ""}
+Price Range: ${data.priceRange || ""}`;
 
     // Using Llama 3 8B Instruct which is verified to be active and working
     const command = new ConverseCommand({

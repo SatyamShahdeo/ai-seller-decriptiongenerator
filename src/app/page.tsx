@@ -145,38 +145,60 @@ export default function Home() {
 
           {result && (
             <div className="animate-in" style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
-              <div>
-                <h3 style={{ fontSize: "0.9rem", textTransform: "uppercase", color: "var(--accent-color)", marginBottom: "0.5rem" }}>Product Title</h3>
-                <div style={{ fontSize: "1.5rem", fontWeight: 600 }}>{result.title}</div>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "1rem" }}>
+                <div>
+                  <h3 style={{ fontSize: "0.9rem", textTransform: "uppercase", color: "var(--accent-color)", marginBottom: "0.5rem" }}>Product Title</h3>
+                  <div style={{ fontSize: "1.3rem", fontWeight: 600 }}>{result.title}</div>
+                </div>
+                {result.listingScore && (
+                  <div style={{ textAlign: "right", flexShrink: 0 }}>
+                    <div style={{ fontSize: "0.8rem", color: "var(--text-secondary)", textTransform: "uppercase" }}>Listing Score</div>
+                    <div style={{ fontSize: "1.8rem", fontWeight: "bold", color: "var(--accent-color)" }}>{result.listingScore}<span style={{fontSize: "1rem", color: "var(--text-secondary)"}}>/100</span></div>
+                  </div>
+                )}
               </div>
               
-              <div>
-                <h3 style={{ fontSize: "0.9rem", textTransform: "uppercase", color: "var(--accent-color)", marginBottom: "0.5rem" }}>Description</h3>
-                <p style={{ lineHeight: 1.6 }}>{result.description}</p>
-              </div>
-
-              <div>
-                <h3 style={{ fontSize: "0.9rem", textTransform: "uppercase", color: "var(--accent-color)", marginBottom: "0.5rem" }}>Key Highlights</h3>
-                <ul style={{ paddingLeft: "1.2rem", lineHeight: 1.6 }}>
-                  {result.highlights?.map((hl: string, i: number) => (
-                    <li key={i}>{hl}</li>
-                  ))}
-                </ul>
-              </div>
-
-              {result.targetAudienceAppeal && (
+              {result.bulletPoints && result.bulletPoints.length > 0 && (
                 <div>
-                  <h3 style={{ fontSize: "0.9rem", textTransform: "uppercase", color: "var(--accent-color)", marginBottom: "0.5rem" }}>Audience Appeal</h3>
-                  <p style={{ lineHeight: 1.6 }}>{result.targetAudienceAppeal}</p>
+                  <h3 style={{ fontSize: "0.9rem", textTransform: "uppercase", color: "var(--accent-color)", marginBottom: "0.5rem" }}>Bullet Points</h3>
+                  <ul style={{ paddingLeft: "1.2rem", lineHeight: 1.6 }}>
+                    {result.bulletPoints.map((bp: string, i: number) => (
+                      <li key={i} style={{ marginBottom: "0.5rem" }}>{bp}</li>
+                    ))}
+                  </ul>
                 </div>
               )}
 
-              <div>
-                <h3 style={{ fontSize: "0.9rem", textTransform: "uppercase", color: "var(--accent-color)", marginBottom: "0.5rem" }}>SEO Listing</h3>
-                <div style={{ background: "var(--input-bg)", padding: "1rem", borderRadius: "var(--radius-sm)", border: "1px solid var(--input-border)", whiteSpace: "pre-wrap", fontFamily: "var(--font-geist-mono)", fontSize: "0.9rem" }}>
-                  {result.seoListing}
+              {result.description && (
+                <div>
+                  <h3 style={{ fontSize: "0.9rem", textTransform: "uppercase", color: "var(--accent-color)", marginBottom: "0.5rem" }}>Product Description</h3>
+                  <p style={{ lineHeight: 1.6, whiteSpace: "pre-wrap" }}>{result.description}</p>
                 </div>
-              </div>
+              )}
+
+              {result.seoKeywords && result.seoKeywords.length > 0 && (
+                <div>
+                  <h3 style={{ fontSize: "0.9rem", textTransform: "uppercase", color: "var(--accent-color)", marginBottom: "0.5rem" }}>SEO Keywords</h3>
+                  <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+                    {result.seoKeywords.map((kw: string, i: number) => (
+                      <span key={i} style={{ background: "var(--input-bg)", padding: "0.3rem 0.6rem", borderRadius: "var(--radius-sm)", border: "1px solid var(--input-border)", fontSize: "0.85rem" }}>
+                        {kw}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {result.returnPreventionSuggestions && result.returnPreventionSuggestions.length > 0 && (
+                <div>
+                  <h3 style={{ fontSize: "0.9rem", textTransform: "uppercase", color: "var(--error-color)", marginBottom: "0.5rem" }}>Return Prevention Suggestions</h3>
+                  <ul style={{ paddingLeft: "1.2rem", lineHeight: 1.6 }}>
+                    {result.returnPreventionSuggestions.map((sug: string, i: number) => (
+                      <li key={i}>{sug}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
           )}
         </section>
