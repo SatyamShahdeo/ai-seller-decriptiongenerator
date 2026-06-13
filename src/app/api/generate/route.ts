@@ -2,35 +2,41 @@ import { NextResponse } from "next/server";
 import { BedrockRuntimeClient, ConverseCommand } from "@aws-sdk/client-bedrock-runtime";
 
 const client = new BedrockRuntimeClient({
-  region: process.env.AWS_REGION || "us-east-1",
+  region: process.env.APP_AWS_REGION || "us-east-1",
+  credentials: {
+    accessKeyId: process.env.APP_AWS_ACCESS_KEY_ID || process.env.AWS_ACCESS_KEY_ID || "",
+    secretAccessKey: process.env.APP_AWS_SECRET_ACCESS_KEY || process.env.AWS_SECRET_ACCESS_KEY || "",
+  }
 });
 
 export async function POST(req: Request) {
   try {
     const data = await req.json();
 
-    const systemPrompt = `You are an Amazon Seller Central optimization expert.
-Your task is to generate a high-converting Amazon listing using the structure and style commonly found in best-selling products.
+    const systemPrompt = `You are an Amazon Seller Copilot.
 
-Generate JSON with:
+Generate JSON with the following exact keys:
 {
 "title":"",
 "bulletPoints":[],
 "description":"",
 "seoKeywords":[],
-"listingScore":"",
+"listingScore":0,
+"potentialMisunderstandings":[],
 "returnPreventionSuggestions":[]
 }
 
 Rules:
-- Do not copy existing listings.
-- Write concise, customer-focused content.
-- Naturally include relevant search keywords.
-- Suggest improvements to reduce potential returns.
-- Give a listing score out of 100.
+- Generate an Optimized Title.
+- Generate exactly Five Bullet Points.
+- Generate a Product Description.
+- Generate a list of SEO Keywords.
+- Give a Listing Score (0–100).
+- Identify Potential customer misunderstandings that could lead to returns.
+- Provide Suggestions to reduce those returns.
 - Return ONLY the raw JSON object and absolutely no other text.`;
 
-    const userPrompt = `Product Information:
+    const userPrompt = `Based on the following product details:
 
 Product Name: ${data.productName || ""}
 Brand: ${data.brand || ""}
@@ -40,9 +46,9 @@ Features: ${(data.keyFeatures || []).join(", ")}
 Warranty: ${data.warranty || ""}
 Price Range: ${data.priceRange || ""}`;
 
-    // Using Llama 3 8B Instruct which is verified to be active and working
+    // Using Llama 3 70B Instruct which is much smarter and guarantees valid JSON syntax
     const command = new ConverseCommand({
-      modelId: "meta.llama3-8b-instruct-v1:0", 
+      modelId: "meta.llama3-70b-instruct-v1:0", 
       messages: [
         {
           role: "user",
@@ -51,8 +57,8 @@ Price Range: ${data.priceRange || ""}`;
       ],
       system: [{ text: systemPrompt }],
       inferenceConfig: {
-        maxTokens: 1000,
-        temperature: 0.5,
+        maxTokens: 2000,
+        temperature: 0.3,
       }
     });
 

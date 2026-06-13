@@ -189,9 +189,20 @@ export default function Home() {
                 </div>
               )}
 
+              {result.potentialMisunderstandings && result.potentialMisunderstandings.length > 0 && (
+                <div>
+                  <h3 style={{ fontSize: "0.9rem", textTransform: "uppercase", color: "var(--error-color)", marginBottom: "0.5rem" }}>Potential Misunderstandings (Risk of Return)</h3>
+                  <ul style={{ paddingLeft: "1.2rem", lineHeight: 1.6 }}>
+                    {result.potentialMisunderstandings.map((mis: string, i: number) => (
+                      <li key={i}>{mis}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
               {result.returnPreventionSuggestions && result.returnPreventionSuggestions.length > 0 && (
                 <div>
-                  <h3 style={{ fontSize: "0.9rem", textTransform: "uppercase", color: "var(--error-color)", marginBottom: "0.5rem" }}>Return Prevention Suggestions</h3>
+                  <h3 style={{ fontSize: "0.9rem", textTransform: "uppercase", color: "var(--accent-color)", marginBottom: "0.5rem" }}>Return Prevention Suggestions</h3>
                   <ul style={{ paddingLeft: "1.2rem", lineHeight: 1.6 }}>
                     {result.returnPreventionSuggestions.map((sug: string, i: number) => (
                       <li key={i}>{sug}</li>
